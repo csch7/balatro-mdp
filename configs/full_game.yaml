@@ -2,7 +2,7 @@
 
 game:
   deck: standard
-  reward_mode: target
+  reward_mode: win
   target: 450
 params:
   episodes: 100

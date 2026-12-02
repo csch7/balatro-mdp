@@ -3,7 +3,7 @@
 
 game:
   deck: small
-  reward_mode: target
+  reward_mode: win
   target: 300
 params:
   n_states: 10              # random starting hands

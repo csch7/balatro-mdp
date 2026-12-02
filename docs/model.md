@@ -5,10 +5,35 @@
 - **State** `(hand, deck, hands_left, discards_left, score)`. The deck is the unordered set of undrawn cards, so the state is Markov: draws are uniform from that set.
 - **Actions** choose 1 to 5 cards from the hand to play or to discard. An 8-card hand gives 218 subsets x 2 = 436 actions.
 - **Transitions** remove the chosen cards and refill the hand with a uniform draw. Each k-card draw from an m-card deck has probability 1 / C(m, k). `BalatroMDP.step` samples a draw (the generative model) and `BalatroMDP.transitions` enumerates all of them (small decks only).
-- **Rewards.** In `reward_mode="points"` each play earns its score, (base chips + chips of scoring cards) x mult with level-1 values. In `reward_mode="target"` the reward is 1 when the score first reaches the blind, so V(s) is the probability of beating the blind.
+- **Rewards.** A play scores (base chips + chips of scoring cards) x mult with level-1 values. See [Rewards](#rewards) for what each `reward_mode` turns that into.
 - **Suit symmetry.** `BalatroMDP.canonical` maps a state to the smallest key over all suit relabelings, so states that differ only by suit share a value and a UCT node.
 
 Simplifications compared with real Balatro: one blind of Ante 1, no jokers, tarot/planet cards, money, shop or hand levels.
+
+## Rewards
+
+`reward_mode` in the `game` section (or `--reward` on the command line) sets the objective for every method,
+the exact solver included:
+
+| Mode | Reward | Round ends | V(s) means | State score |
+|---|---|---|---|---|
+| `win` (default) | 1 when the score first reaches the target | at the target, or when hands run out | probability of beating the blind | capped at target |
+| `score` | the chips of each play | when hands run out | expected total chips | not tracked (always 0) |
+| `both` | 1 on reaching the target + `score_weight` x chips | when hands run out | P(win) + score_weight x E[chips] | capped at target |
+
+- `score` and `both` keep playing after the target so that extra chips count. Real Balatro ends the round at
+  the blind, so their scores are "how far past the blind could you get", not a Balatro round.
+- `both` is close to lexicographic: with `score_weight` 1e-6 (the default), a round's chips (a few thousand at
+  most) are worth under 0.005 of win probability, so a method gives up at most about half a percentage point of
+  win chance for chips, and in practice uses chips to break ties. Lower `score_weight` for a stricter order.
+- State space. `score` mode drops the score from the state and `both` caps it at the target, as `win` does, so
+  neither makes the exact solver's state space larger. Both lose `win`'s early stop at the target, so an exact
+  solve does more work, up to the `tree_size` bound (which never counted that stop).
+- UCT divides rewards by `cfg.reward_scale` (1, or the target in `score` mode) so UCB1's exploration constant
+  keeps its meaning; set `scale` in a UCT spec to override it.
+- Every comparison reports win rate and mean score (chips scored, `score_se` its standard error) whatever the
+  mode; per-game `won`, `points` and `reward` are in `results.json`. In `win` mode the score is the chips at the
+  point the round ended, so it stops near the target.
 
 ## Decks
 
@@ -26,7 +51,7 @@ Decks are YAML files in `configs/decks/`:
 
 `solvers/exact.py: tree_size` gives these bounds, and `ExactSolver.solve` raises `TooBig` above 5 x 10^8.
 An experiment's `game` section picks a deck and sets the blind, for example
-`{deck: abandoned, reward_mode: target, target: 450}`.
+`{deck: abandoned, reward_mode: win, target: 450}`.
 
 ## Methods
 

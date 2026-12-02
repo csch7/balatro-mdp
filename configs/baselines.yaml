@@ -2,7 +2,7 @@
 
 game:
   deck: standard
-  reward_mode: target
+  reward_mode: win
 params:
   episodes: 1500
   targets: [300, 450, 600]  # small, big and boss blind

@@ -16,7 +16,7 @@ class State:
     deck: tuple[Card, ...]      # undrawn cards, stored as a sorted set (order unknown to the player)
     hands_left: int
     discards_left: int
-    score: int                  # tracked (capped at target) only in "target" mode, else 0
+    score: int                  # chips so far, capped at target; always 0 in "score" mode
 
 
 class BalatroMDP:
@@ -33,7 +33,7 @@ class BalatroMDP:
     def is_terminal(self, s: State) -> bool:
         if s.hands_left == 0 or not s.hand:
             return True
-        return self.cfg.reward_mode == "target" and s.score >= self.cfg.target
+        return self.cfg.stops_at_target and s.score >= self.cfg.target
 
     def legal_actions(self, s: State):
         if self.is_terminal(s):
@@ -53,13 +53,18 @@ class BalatroMDP:
         pts = score_hand(chosen, self.cfg.hand_table) if kind == "play" else 0
         hl = s.hands_left - 1 if kind == "play" else s.hands_left
         dl = s.discards_left if kind == "play" else s.discards_left - 1
-        if self.cfg.reward_mode == "target":
-            new_score = min(s.score + pts, self.cfg.target)
-            reward = 1.0 if (s.score < self.cfg.target <= s.score + pts) else 0.0
-        else:
-            new_score, reward = 0, float(pts)
+        new_score, reward = self.reward(s.score, pts)
         k = min(len(chosen), len(s.deck))       # refill the hand; it shrinks if the deck runs out
         return kept, hl, dl, new_score, reward, k
+
+    def reward(self, score: int, pts: int) -> tuple[int, float]:
+        """(new state score, reward) for scoring `pts` chips with `score` already on the board."""
+        cfg = self.cfg
+        if not cfg.tracks_score:
+            return 0, float(pts)
+        won = 1.0 if score < cfg.target <= score + pts else 0.0
+        new_score = min(score + pts, cfg.target)
+        return (new_score, won) if cfg.reward_mode == "win" else (new_score, won + cfg.score_weight * pts)
 
     def draw_count(self, s: State, a: Action) -> int:
         """How many cards action a draws from the deck."""
