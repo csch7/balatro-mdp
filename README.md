@@ -55,7 +55,7 @@ pytest
 
 Progress bars (tqdm) show on the terminal only, never in `log.txt`; `--no-progress` hides them.
 
-Experiments: `demo`, `regret-table`, `full-game`, `baselines`, `search`, `validation`, `tiny-diagnostics`, `ablation`.
+Experiments: `demo`, `regret-table`, `full-game`, `baselines`, `search`, `validation`, `tiny-diagnostics`, `ablation`, `uct-policy`.
 
 Every run is saved to `results/<experiment>/<timestamp>/`: `config.yaml` (the exact settings, including
 command-line overrides), `log.txt` (everything printed), `results.json` (all numbers, including per-game

@@ -47,3 +47,13 @@ def score_hand(cards, table: dict[str, tuple[int, int]]) -> int:
     name, scoring = evaluate(cards)
     chips, mult = table[name]
     return (chips + sum(card_chips(r) for r, _ in scoring)) * mult
+
+
+RANK_NAMES = {11: "J", 12: "Q", 13: "K", 14: "A"}
+SUIT_SYMBOLS = "♠♥♦♣"
+
+
+def card_label(card: Card) -> str:
+    """Readable card name, e.g. (14, 0) -> "A♠", (10, 2) -> "10♦"."""
+    rank, suit = card
+    return f"{RANK_NAMES.get(rank, rank)}{SUIT_SYMBOLS[suit]}"

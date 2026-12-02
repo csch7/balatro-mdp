@@ -1,0 +1,20 @@
+# What UCT's policy looks like (~3 min): plays `games` full games with UCT, records every decision,
+# and saves three figures:
+#   uct_walkthrough.png  turn by turn through one game: the hand, what UCT played or discarded,
+#                        and the actions it searched most (visits, estimated value)
+#   uct_situations.png   by hands/discards left: how often UCT discards and differs from `compare_to`
+#   uct_hand_types.png   hands UCT plays vs `compare_to`, and what it keeps when it discards
+# Game i uses seed "<seed>:<i>", the same games as full-game with the same seed.
+
+game:
+  deck: standard
+  reward_mode: win
+  target: 450
+params:
+  games: 50
+  seed: 0
+  top_k: 5                  # actions shown per turn in the walkthrough
+  walkthrough_game: 0       # which game (0 .. games-1) the walkthrough shows
+uct: {label: UCT, type: uct, iters: 300, c: 1.0, rollout: greedy}
+compare_to: {label: greedy, type: greedy}   # any no-search method; asked at every UCT decision
+plot: true                  # save the figures (needs matplotlib)
