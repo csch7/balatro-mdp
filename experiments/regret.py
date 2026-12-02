@@ -11,6 +11,8 @@ from game.mdp import BalatroMDP
 from planners.registry import build_policy
 from solvers.exact import ExactSolver, tree_size
 
+from .progress import bar
+
 
 def regret_table(cfg: Config, methods: list, n_states: int, reps: int, seed, max_tree: float) -> list[dict]:
     """Regret V*(s) - Q*(s, chosen action) (lost win probability) for each method spec, averaged
@@ -18,14 +20,14 @@ def regret_table(cfg: Config, methods: list, n_states: int, reps: int, seed, max
     mdp = BalatroMDP(cfg); solver = ExactSolver(mdp, max_tree); rng = random.Random(seed)
     states = [mdp.initial_state(rng) for _ in range(n_states)]
     t0 = time.time()
-    truth = [solver.solve(s) for s in states]
+    truth = [solver.solve(s) for s in bar(states, desc="exact solve", unit="hand")]
     print(f"exact solve: {len(solver.memo)} memoized states, {time.time() - t0:.1f}s")
     print(f"\n{'method':26s} {'regret':>8s} {'optimal%':>9s} {'sim calls/decision':>19s}")
     rows = []
     for spec in methods:
         policy = build_policy(spec, mdp)
         regrets, hits, calls = [], 0, 0
-        for s, q in zip(states, truth):
+        for s, q in bar(list(zip(states, truth)), desc=policy.label, unit="hand"):
             v = max(q.values())
             for _ in range(reps):
                 if policy.sim is not None:

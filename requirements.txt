@@ -1,3 +1,4 @@
 pyyaml      # config files
+tqdm        # progress bars
 matplotlib  # only for --plot
 pytest      # only for tests

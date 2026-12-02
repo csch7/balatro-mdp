@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from experiments import EXPERIMENTS
+from experiments import EXPERIMENTS, progress
 from experiments.output import RunRecorder
 from game import available_decks
 
@@ -53,8 +53,10 @@ def main(argv=None):
     p.add_argument("--deck", choices=available_decks(), help="same as --set game.deck=NAME")
     p.add_argument("--plot", action="store_true", help="same as --set plot=true (regret-table)")
     p.add_argument("--out-dir", default="results", help="where runs are saved (default: results/)")
+    p.add_argument("--no-progress", action="store_true", help="hide progress bars")
     p.add_argument("--no-save", action="store_true", help="print only; write nothing to --out-dir")
     args = p.parse_args(argv)
+    progress.ENABLED = not args.no_progress
     names = args.experiments or ["demo"]
     if "all" in names:
         names = list(EXPERIMENTS)

@@ -10,20 +10,22 @@ from game.episode import run_episode
 from game.mdp import BalatroMDP
 from planners.registry import build_policy
 
+from .progress import bar
 
-def compare_policies(cfg: Config, methods: list, episodes: int, seed, reference: str | None = None,
-                     progress_every: int = 25) -> list[dict]:
+
+def compare_policies(cfg: Config, methods: list, episodes: int, seed, reference: str | None = None) -> list[dict]:
     """Run each method spec for `episodes` games; if `reference` names a method listed earlier, also
     report the paired difference against it. Returns one row per method."""
     mdp = BalatroMDP(cfg)
     rows, outcomes = [], {}
-    for spec in methods:
+    for spec in bar(methods, desc=f"methods (target {cfg.target})"):
         policy = build_policy(spec, mdp)
-        t0, res = time.time(), []
-        for ep in range(episodes):
+        t0, res, wins = time.time(), [], 0.0
+        games = bar(range(episodes), desc=policy.label, unit="game")
+        for ep in games:
             res.append(run_episode(mdp, policy, f"{seed}:{ep}"))
-            if policy.sim is not None and progress_every and (ep + 1) % progress_every == 0 and ep + 1 < episodes:
-                print(f"    {policy.label}: {ep + 1}/{episodes} games, {time.time() - t0:.0f}s", flush=True)
+            wins += res[-1]
+            games.set_postfix(win=f"{wins / len(res):.3f}")
         p = sum(res) / episodes
         row = {"method": policy.label, "target": cfg.target, "episodes": episodes, "wins": sum(res),
                "win_rate": p, "se": math.sqrt(p * (1 - p) / episodes)}

@@ -86,10 +86,11 @@ class ExactSolver:
         return {a: self.q(s, a) for a in self.mdp.legal_actions(s)}
 
 
-def simulate_optimal(solver: ExactSolver, s0: State, episodes: int, rng):
-    """Mean +/- s.e. of the exact-optimal policy run in the simulator; should equal V*(s0)."""
+def simulate_optimal(solver: ExactSolver, s0: State, episodes: int, rng, progress=None):
+    """Mean +/- s.e. of the exact-optimal policy run in the simulator; should equal V*(s0).
+    `progress` optionally wraps the episode loop (e.g. a progress bar)."""
     mdp, cache, tot, tot2 = solver.mdp, {}, 0.0, 0.0
-    for _ in range(episodes):
+    for _ in (progress or iter)(range(episodes)):
         s, g = s0, 0.0
         while not mdp.is_terminal(s):
             if s not in cache:

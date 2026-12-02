@@ -10,6 +10,7 @@ from game.mdp import BalatroMDP
 from planners.registry import build_policy
 from solvers.exact import ExactSolver, simulate_optimal
 
+from .progress import bar
 from .regret import feasibility_table
 
 
@@ -27,7 +28,8 @@ def run_demo(conf, out_dir):
     q = solver.solve(s0)
     v_star = max(q.values())
     print(f"  V*(s0) = {v_star:.4f}  ({len(solver.memo)} states, {time.time() - t0:.1f}s)")
-    mean, se = simulate_optimal(solver, s0, conf["optimal_episodes"], random.Random(conf["optimal_seed"]))
+    mean, se = simulate_optimal(solver, s0, conf["optimal_episodes"], random.Random(conf["optimal_seed"]),
+                                progress=lambda it: bar(it, desc="simulate optimal policy", unit="game"))
     print(f"  optimal policy simulated: {mean:.4f} +/- {se:.4f}  (should match V*)")
     results.update({"v_star": v_star, "optimal_simulated": mean, "optimal_se": se, "methods": []})
 
@@ -38,7 +40,7 @@ def run_demo(conf, out_dir):
         reps = entry.pop("reps", 1)
         policy = build_policy(entry, mdp)
         regrets, calls = [], 0
-        for _ in range(reps):
+        for _ in bar(range(reps), desc=policy.label, unit="run"):
             if policy.sim is not None:
                 policy.sim.calls = 0
             regrets.append(v_star - q[policy.act(s0, rng)])

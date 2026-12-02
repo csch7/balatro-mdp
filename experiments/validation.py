@@ -15,6 +15,7 @@ from planners.registry import build_policy
 from solvers.exact import ExactSolver, simulate_optimal
 from solvers.reference import ReferenceSolver
 
+from .progress import bar
 from .regret import regret_table
 
 
@@ -26,7 +27,7 @@ def run_validation(conf, out_dir):
     mdp = BalatroMDP(config_from_dict(conf["tiny_game"]))
     fast, ref = ExactSolver(mdp, lim["max_tree"]), ReferenceSolver(mdp, lim["max_outcomes"])
     worst = 0.0
-    for _ in range(p["n_tiny"]):
+    for _ in bar(range(p["n_tiny"]), desc="tiny roots vs reference solver", unit="root"):
         s = mdp.initial_state(rng)
         a = fast.solve(s)
         worst = max(worst, max(abs(a[k] - ref.q(s, k)) for k in a))
@@ -35,10 +36,11 @@ def run_validation(conf, out_dir):
     mdp = BalatroMDP(config_from_dict(conf["small_game"]))
     solver, ref = ExactSolver(mdp, lim["max_tree"]), ReferenceSolver(mdp, lim["max_outcomes"])
     zs, t0 = [], time.time()
-    for i in range(p["n_small"]):
+    for i in bar(range(p["n_small"]), desc="small roots", unit="root"):
         s0 = mdp.initial_state(rng)
         q = solver.solve(s0); v = max(q.values())
-        m, se = simulate_optimal(solver, s0, p["episodes"], random.Random(p["sim_seed"] + i))
+        m, se = simulate_optimal(solver, s0, p["episodes"], random.Random(p["sim_seed"] + i),
+                                 progress=lambda it: bar(it, desc=f"  simulate root {i}", unit="game"))
         zs.append((m - v) / se)
         row = {"v_star": v, "simulated": m, "se": se, "z": zs[-1]}
         print(f"  small root {i}: V*={v:.4f} simulated={m:.4f}+/-{se:.4f} z={zs[-1]:+.2f}  [{time.time() - t0:.0f}s]", flush=True)
@@ -62,7 +64,7 @@ def run_tiny_diagnostics(conf, out_dir):
     for spec in conf["sparse"]:
         planner = build_policy(spec, mdp)
         ties = []
-        for s in states:
+        for s in bar(states, desc=planner.label, unit="root"):
             qs = planner.q_values(s, rng)
             top = max(q for _, q in qs)
             ties.append(sum(q == top for _, q in qs))
@@ -77,7 +79,7 @@ def run_tiny_diagnostics(conf, out_dir):
         for n in conf["uct_iters"]:
             planner = build_policy({**uct_spec, "iters": n}, m2)
             reg, bias = [], []
-            for s in roots:
+            for s in bar(roots, desc=f"hands={hands} discards={disc} n={n}", unit="root"):
                 q = sol.solve(s); v = max(q.values())
                 node = planner.search(s, r2)
                 mv = max(range(len(node.actions)), key=lambda i: node.Na[i]); a = node.actions[mv]
