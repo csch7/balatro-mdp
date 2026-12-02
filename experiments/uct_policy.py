@@ -22,6 +22,7 @@ from game.episode import Episode, episode_rngs
 from game.mdp import BalatroMDP, State
 from game.rules import Action, card_label, evaluate
 from planners.registry import build_policy
+from planners.uct import UCT
 
 from .progress import bar
 
@@ -41,9 +42,9 @@ def describe_action(state: State, action: Action) -> dict:
 
 
 def search_summary(node, cfg: Config, scale: float, top_k: int) -> list[dict]:
-    """The `top_k` most-visited root actions after a UCT search, with their visit counts and
+    """The `top_k` root actions UCT ranks highest after a search (most visits, ties by value), with their visit counts and
     estimated values (win probability in "win" mode, chips in "score" mode)."""
-    order = sorted(range(len(node.actions)), key=lambda i: node.Na[i], reverse=True)
+    order = sorted(range(len(node.actions)), key=lambda i: UCT.rank(node, i), reverse=True)
     return [{**describe_action(node.rep, node.actions[i]),
              "visits": node.Na[i],
              "value": node.Wa[i] / node.Na[i] * scale if node.Na[i] else None}
@@ -61,7 +62,7 @@ def record_game(mdp: BalatroMDP, uct, other, seed, top_k: int) -> dict:
         s = game.state
         root = uct.search(s, policy_rng)             # the same search UCT.act runs
         candidates = search_summary(root, mdp.cfg, uct.scale, top_k)
-        chosen = root.actions[max(range(len(root.actions)), key=lambda i: root.Na[i])]
+        chosen = root.actions[UCT.best_index(root)]
         alternative = other.act(s, other_rng)
         decisions.append({
             "turn": len(decisions) + 1,
