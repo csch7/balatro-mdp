@@ -79,4 +79,5 @@ Win-rate experiments play real games (`game/episode.py`): the deck is shuffled o
 | `validation` | `experiments/validation.py` | ExactSolver vs ReferenceSolver; simulated optimal play vs V* |
 | `tiny-diagnostics` | `experiments/validation.py` | sparse-sampling ties at C = 1, UCT bias on shallow variants |
 | `ablation` | `experiments/ablation.py` | UCT with one setting changed at a time |
+| `uct-policy` | `experiments/uct_policy.py` | what UCT does: a turn-by-turn walkthrough of one game, when it discards and differs from greedy, and which hands it plays and keeps (figures) |
 | `demo` | `experiments/demo.py` | tree sizes, one exact solve, regret of a few methods on that hand |

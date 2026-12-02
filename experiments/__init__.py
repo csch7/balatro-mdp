@@ -4,6 +4,7 @@ from .ablation import run_ablation
 from .demo import run_demo
 from .full_game import run_baselines, run_full_game, run_search
 from .regret import run_regret_table
+from .uct_policy import run_uct_policy
 from .validation import run_tiny_diagnostics, run_validation
 
 EXPERIMENTS = {   # CLI name -> runner; the config is configs/<name with - replaced by _>.yaml
@@ -15,6 +16,7 @@ EXPERIMENTS = {   # CLI name -> runner; the config is configs/<name with - repla
     "validation": run_validation,
     "tiny-diagnostics": run_tiny_diagnostics,
     "ablation": run_ablation,
+    "uct-policy": run_uct_policy,
 }
 
 __all__ = ["EXPERIMENTS"]
