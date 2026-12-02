@@ -32,3 +32,10 @@ def test_planner_counts_simulator_calls():
     uct = build_policy({"type": "uct", "iters": 30}, mdp)
     uct.act(mdp.initial_state(random.Random(5)), random.Random(0))
     assert uct.sim.calls > 0 and 0.0 <= uct.stats()["node_reuse"] <= 1.0
+
+
+def test_uct_breaks_visit_ties_by_value():
+    from planners.uct import UCT, _Node
+    node = _Node(None, ["a", "b", "c"])
+    node.Na, node.Wa = [16, 16, 3], [13.0, 14.0, 3.0]     # a and b tie on visits; b has the higher mean
+    assert UCT.best_index(node) == 1

@@ -25,6 +25,8 @@ class UCT(Policy):
       * progressive widening: a node with N visits may use the first 1 + floor(widen_c*N^alpha)
         actions of `action_order` (an addition beyond the UCT paper)
       * rollout_policy=None values new leaves at 0
+      * the move played is the root action with the most visits ("robust child"); ties go to the
+        higher mean value
       * UCB1 assumes returns in [0, 1], so rewards are divided by `scale`; the default is
         cfg.reward_scale (1 for "win" and "both", the target for "score"). Node values are in
         those scaled units."""
@@ -76,9 +78,19 @@ class UCT(Policy):
             self._iterate(root, table, rng)
         return table[self.key(root)]
 
+    @staticmethod
+    def rank(node: _Node, i: int):
+        """How the final choice ranks root action i: most visits, and on a tie the higher mean value."""
+        return node.Na[i], node.Wa[i] / node.Na[i] if node.Na[i] else float("-inf")
+
+    @classmethod
+    def best_index(cls, node: _Node) -> int:
+        """Index of the root action UCT plays (see `rank`)."""
+        return max(range(len(node.actions)), key=lambda i: cls.rank(node, i))
+
     def act(self, root, rng) -> Action:
         node = self.search(root, rng)
-        return node.actions[max(range(len(node.actions)), key=lambda i: node.Na[i])]
+        return node.actions[self.best_index(node)]
 
     def stats(self) -> dict:
         return {"node_reuse": self.hits / max(self.hits + self.expansions, 1)}
