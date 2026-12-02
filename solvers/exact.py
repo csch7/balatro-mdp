@@ -54,13 +54,11 @@ class ExactSolver:
         m = min(self.cfg.max_cards, len(s.hand))
         best = max(score_hand([s.hand[i] for i in idx], self.cfg.hand_table)
                    for idx in itertools.combinations(range(len(s.hand)), m))
-        if self.cfg.reward_mode == "target":
-            return 1.0 if s.score + best >= self.cfg.target else 0.0
-        return float(best)
+        return self.mdp.reward(s.score, best)[1]     # every mode's reward rises with chips scored
 
     def q(self, s: State, a: Action) -> float:
         kept, hl, dl, sc, r, k = self.mdp._apply(s, a)
-        if hl == 0 or (self.cfg.reward_mode == "target" and sc >= self.cfg.target):
+        if hl == 0 or (self.cfg.stops_at_target and sc >= self.cfg.target):
             return r
         n_out, total = comb(len(s.deck), k), 0.0
         for drawn in itertools.combinations(s.deck, k):

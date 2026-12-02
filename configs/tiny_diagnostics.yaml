@@ -3,7 +3,7 @@
 
 game:
   deck: tiny
-  reward_mode: target
+  reward_mode: win
   target: 300
 params:
   seed: 0

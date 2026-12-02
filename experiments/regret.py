@@ -15,7 +15,7 @@ from .progress import bar
 
 
 def regret_table(cfg: Config, methods: list, n_states: int, reps: int, seed, max_tree: float) -> list[dict]:
-    """Regret V*(s) - Q*(s, chosen action) (lost win probability) for each method spec, averaged
+    """Regret V*(s) - Q*(s, chosen action) (lost win probability in "win" mode, lost expected objective otherwise) for each method spec, averaged
     over `n_states` random starting hands x `reps` decisions."""
     mdp = BalatroMDP(cfg); solver = ExactSolver(mdp, max_tree); rng = random.Random(seed)
     states = [mdp.initial_state(rng) for _ in range(n_states)]

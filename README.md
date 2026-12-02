@@ -69,7 +69,7 @@ Each experiment reads `configs/<experiment>.yaml` (dashes become underscores):
 # configs/full_game.yaml
 game:
   deck: standard        # a file in configs/decks/
-  reward_mode: target   # any other key sets or overrides that Config field
+  reward_mode: win      # win | score | both; any other key sets or overrides that Config field
   target: 450
 params:
   episodes: 100
@@ -86,7 +86,12 @@ with their settings (see the docstring there). To change a run, edit the file, u
 python main.py full-game --config my_run.yaml
 python main.py full-game --set params.episodes=20 --set methods.1.iters=1000
 python main.py full-game --deck abandoned
+python main.py full-game --reward score       # same as --set game.reward_mode=score
 ```
+
+`reward_mode` sets what every method maximizes: `win` (reach the target; the default), `score` (total chips,
+uncapped) or `both` (win first, chips as the tie-break). Results report win rate and mean score in every mode.
+See [docs/model.md](docs/model.md#rewards).
 
 Decks (`configs/decks/*.yaml`) hold the cards and round rules; `base: standard` lets a deck change only what
 differs. The blind (`target`, `reward_mode`) belongs to the experiment config. See
@@ -104,7 +109,7 @@ Library use:
 from game import BalatroMDP, deck_config, run_episode
 from planners import build_policy
 
-mdp = BalatroMDP(deck_config("standard", reward_mode="target", target=450))
+mdp = BalatroMDP(deck_config("standard", reward_mode="win", target=450))
 uct = build_policy({"type": "uct", "iters": 300}, mdp)
-win = run_episode(mdp, uct, seed="0:0")
+out = run_episode(mdp, uct, seed="0:0")     # Outcome(reward, won, points)
 ```

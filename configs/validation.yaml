@@ -3,11 +3,11 @@
 
 tiny_game:
   deck: tiny
-  reward_mode: target
+  reward_mode: win
   target: 300
 small_game:
   deck: small
-  reward_mode: target
+  reward_mode: win
   target: 300
 params:
   n_tiny: 8

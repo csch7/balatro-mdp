@@ -7,7 +7,7 @@
 
 game:
   deck: small
-  reward_mode: target
+  reward_mode: win
   target: 300
 seed: 42                    # draws the starting hand and drives the planners
 optimal_episodes: 20000     # simulated games to check the optimal policy against V*

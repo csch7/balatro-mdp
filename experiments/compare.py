@@ -1,5 +1,6 @@
-"""Win rates of several methods on the same games. Every method plays the same `episodes` games:
-game i uses seed "<seed>:<i>", so all methods see the same shuffled decks (paired comparison)."""
+"""Win rate and score of several methods on the same games. Every method plays the same `episodes`
+games: game i uses seed "<seed>:<i>", so all methods see the same shuffled decks (paired comparison).
+What the methods maximize is cfg.reward_mode; win rate and score are reported in every mode."""
 from __future__ import annotations
 
 import math
@@ -13,23 +14,35 @@ from planners.registry import build_policy
 from .progress import bar
 
 
+def _mean_se(xs) -> tuple[float, float]:
+    n = len(xs)
+    m = sum(xs) / n
+    return m, math.sqrt(sum((x - m) ** 2 for x in xs) / max(n - 1, 1) / n)
+
+
 def compare_policies(cfg: Config, methods: list, episodes: int, seed, reference: str | None = None) -> list[dict]:
     """Run each method spec for `episodes` games; if `reference` names a method listed earlier, also
-    report the paired difference against it. Returns one row per method."""
+    report paired differences against it. Returns one row per method; `outcomes` holds every game."""
     mdp = BalatroMDP(cfg)
     rows, outcomes = [], {}
-    for spec in bar(methods, desc=f"methods (target {cfg.target})"):
+    for spec in bar(methods, desc=f"methods ({cfg.reward_mode}, target {cfg.target})"):
         policy = build_policy(spec, mdp)
-        t0, res, wins = time.time(), [], 0.0
-        games = bar(range(episodes), desc=policy.label, unit="game")
-        for ep in games:
-            res.append(run_episode(mdp, policy, f"{seed}:{ep}"))
-            wins += res[-1]
-            games.set_postfix(win=f"{wins / len(res):.3f}")
-        p = sum(res) / episodes
-        row = {"method": policy.label, "target": cfg.target, "episodes": episodes, "wins": sum(res),
-               "win_rate": p, "se": math.sqrt(p * (1 - p) / episodes)}
-        line = f"  {policy.label:46s} win={p:.3f} +/- {row['se']:.3f}"
+        t0, games = time.time(), {"won": [], "points": [], "reward": []}
+        loop = bar(range(episodes), desc=policy.label, unit="game")
+        for ep in loop:
+            out = run_episode(mdp, policy, f"{seed}:{ep}")
+            games["won"].append(int(out.won)); games["points"].append(out.points); games["reward"].append(out.reward)
+            loop.set_postfix(win=f"{sum(games['won']) / len(games['won']):.3f}",
+                             score=f"{sum(games['points']) / len(games['points']):.0f}")
+        p = sum(games["won"]) / episodes
+        score, score_se = _mean_se(games["points"])
+        row = {"method": policy.label, "reward_mode": cfg.reward_mode, "target": cfg.target, "episodes": episodes,
+               "wins": sum(games["won"]), "win_rate": p, "se": math.sqrt(p * (1 - p) / episodes),
+               "mean_score": score, "score_se": score_se}
+        line = f"  {policy.label:46s} win={p:.3f} +/- {row['se']:.3f}  score={score:6.0f} +/- {score_se:4.0f}"
+        if cfg.reward_mode == "both":
+            row["mean_reward"], row["reward_se"] = _mean_se(games["reward"])
+            line += f"  objective={row['mean_reward']:.4f}"
         if policy.sim is not None:
             row["sec_per_game"] = (time.time() - t0) / episodes
             row["calls_per_game"] = policy.sim.calls / episodes
@@ -38,13 +51,13 @@ def compare_policies(cfg: Config, methods: list, episodes: int, seed, reference:
             row[k] = v
             line += f"  {k.replace('_', ' ')} {v:.3f}"
         if reference in outcomes and policy.label != reference:
-            d = [a - b for a, b in zip(res, outcomes[reference])]
-            md = sum(d) / episodes
-            sd = math.sqrt(sum((x - md) ** 2 for x in d) / max(episodes - 1, 1) / episodes)
-            row["vs_reference"], row["vs_reference_se"] = md, sd
-            line += f"  vs {reference}: {md:+.3f} +/- {sd:.3f}"
-        row["outcomes"] = res
+            ref = outcomes[reference]
+            md, sd = _mean_se([a - b for a, b in zip(games["won"], ref["won"])])
+            ms, ss = _mean_se([a - b for a, b in zip(games["points"], ref["points"])])
+            row.update(vs_reference=md, vs_reference_se=sd, vs_reference_score=ms, vs_reference_score_se=ss)
+            line += f"  vs {reference}: win {md:+.3f} +/- {sd:.3f}, score {ms:+.0f} +/- {ss:.0f}"
+        row["outcomes"] = games
         print(line, flush=True)
         rows.append(row)
-        outcomes[policy.label] = res
+        outcomes[policy.label] = games
     return rows

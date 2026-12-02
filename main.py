@@ -4,6 +4,7 @@ run (config, log, results, figures) to results/<experiment>/<timestamp>/.
     python main.py                                   # quick demo (~15 s)
     python main.py regret-table --plot               # one or more experiments, in order
     python main.py full-game --deck red --set params.episodes=20
+    python main.py full-game --reward score          # maximize chips instead of win rate
     python main.py full-game --config my_run.yaml    # use another config file
     python main.py all                               # every experiment (2-3 hours on one core)
 """
@@ -51,6 +52,8 @@ def main(argv=None):
     p.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VALUE",
                    help="override a config value, e.g. --set params.episodes=20 (repeatable)")
     p.add_argument("--deck", choices=available_decks(), help="same as --set game.deck=NAME")
+    p.add_argument("--reward", choices=["win", "score", "both"], help="same as --set game.reward_mode=NAME "
+                   "(win: reach the target; score: total chips; both: win first, then chips)")
     p.add_argument("--plot", action="store_true", help="same as --set plot=true (regret-table)")
     p.add_argument("--out-dir", default="results", help="where runs are saved (default: results/)")
     p.add_argument("--no-progress", action="store_true", help="hide progress bars")
@@ -62,7 +65,8 @@ def main(argv=None):
         names = list(EXPERIMENTS)
     if args.config and len(names) > 1:
         p.error("--config works with a single experiment")
-    overrides = args.overrides + ([f"game.deck={args.deck}"] if args.deck else []) + (["plot=true"] if args.plot else [])
+    overrides = (args.overrides + ([f"game.deck={args.deck}"] if args.deck else [])
+                 + ([f"game.reward_mode={args.reward}"] if args.reward else []) + (["plot=true"] if args.plot else []))
     for name in names:
         conf = load_config(args.config or CONFIG_DIR / f"{name.replace('-', '_')}.yaml", overrides)
         print(f"\n=== {name} ===")

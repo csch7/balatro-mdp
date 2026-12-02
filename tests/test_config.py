@@ -33,7 +33,7 @@ def test_every_deck_loads(name):
 
 
 def test_overrides():
-    cfg = config_from_dict({"deck": "blue", "target": 450, "reward_mode": "target"})
+    cfg = config_from_dict({"deck": "blue", "target": 450, "reward_mode": "win"})
     assert cfg.hands == 5 and cfg.target == 450
 
 

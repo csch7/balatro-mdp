@@ -83,7 +83,7 @@ def run_tiny_diagnostics(conf, out_dir):
                 q = sol.solve(s); v = max(q.values())
                 node = planner.search(s, r2)
                 mv = max(range(len(node.actions)), key=lambda i: node.Na[i]); a = node.actions[mv]
-                reg.append(v - q[a]); bias.append(node.Wa[mv] / node.Na[mv] - q[a])
+                reg.append(v - q[a]); bias.append(node.Wa[mv] / node.Na[mv] * planner.scale - q[a])
             results["uct"].append({"hands": hands, "discards": disc, "target": target, "iters": n,
                                    "regret": sum(reg) / n_roots, "bias": sum(bias) / n_roots})
             print(f"  hands={hands} discards={disc} n={n}: regret={sum(reg) / n_roots:.3f}  bias={sum(bias) / n_roots:+.3f}", flush=True)

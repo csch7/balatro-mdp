@@ -3,7 +3,7 @@
 
 game:
   deck: standard
-  reward_mode: target
+  reward_mode: win
 params:
   seed: 0
 runs:

@@ -16,7 +16,7 @@ def _cards_seen(mdp, seed, policy):
 
 
 def test_same_seed_same_cards_whatever_the_planner_draws():
-    mdp = BalatroMDP(deck_config("standard", reward_mode="target", target=450))
+    mdp = BalatroMDP(deck_config("standard", reward_mode="win", target=450))
     greedy = build_policy("greedy", mdp)
 
     class NoisyGreedy:            # same actions as greedy, but burns random numbers like a planner
@@ -29,7 +29,7 @@ def test_same_seed_same_cards_whatever_the_planner_draws():
 
 
 def test_draws_come_off_the_top_of_one_shuffle():
-    mdp = BalatroMDP(deck_config("tiny", reward_mode="target"))
+    mdp = BalatroMDP(deck_config("tiny", reward_mode="win"))
     deck_rng, _ = episode_rngs(0)
     order = list(mdp.cfg.full_deck()); random.Random("deck:0").shuffle(order)
     ep = Episode(mdp, deck_rng)
@@ -39,6 +39,6 @@ def test_draws_come_off_the_top_of_one_shuffle():
 
 
 def test_run_episode_is_reproducible():
-    mdp = BalatroMDP(deck_config("standard", reward_mode="target", target=450))
+    mdp = BalatroMDP(deck_config("standard", reward_mode="win", target=450))
     uct = build_policy({"type": "uct", "iters": 20}, mdp)
     assert run_episode(mdp, uct, "1:2") == run_episode(mdp, uct, "1:2")

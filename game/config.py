@@ -15,6 +15,15 @@ DECK_DIR = CONFIG_DIR / "decks"
 SCORING_DIR = CONFIG_DIR / "scoring"
 
 
+REWARD_MODES = {
+    "win":   "1 on first reaching the target, so the return is 1 for a win and 0 for a loss; the round "
+             "ends at the target",
+    "score": "the chips of each play, uncapped, so the return is the round's total score; all hands are played",
+    "both":  "1 on first reaching the target plus score_weight per chip scored: win first, then score as "
+             "the tie-break; all hands are played",
+}
+
+
 @dataclass(frozen=True)
 class Config:
     ranks: tuple[int, ...]         # 2..10, 11 = J, 12 = Q, 13 = K, 14 = A
@@ -24,9 +33,28 @@ class Config:
     discards: int                  # discards per round
     max_cards: int = 5             # cards per play or discard
     target: int = 300              # Ante 1 blinds: 300 small, 450 big, 600 boss
-    reward_mode: str = "points"    # "points": reward = score of each play
-    #                                "target": reward = 1 on first reaching target (returns in [0,1])
+    reward_mode: str = "win"       # what the methods maximize (see REWARD_MODES)
+    score_weight: float = 1e-6     # "both" mode: reward per point scored, kept small so winning dominates
     scoring: str = "level1"        # a file in configs/scoring/
+
+    def __post_init__(self):
+        if self.reward_mode not in REWARD_MODES:
+            raise ValueError(f"reward_mode must be one of {sorted(REWARD_MODES)}, got {self.reward_mode!r}")
+
+    @property
+    def stops_at_target(self) -> bool:
+        """The round ends on reaching the target (as in Balatro) only when score has no value."""
+        return self.reward_mode == "win"
+
+    @property
+    def tracks_score(self) -> bool:
+        """Whether the state carries the score so far (capped at target); "score" mode does not need it."""
+        return self.reward_mode != "score"
+
+    @property
+    def reward_scale(self) -> float:
+        """Rough size of one game's return, for planners whose exploration assumes returns in [0, 1]."""
+        return float(self.target) if self.reward_mode == "score" else 1.0
 
     def full_deck(self):
         return tuple(sorted((r, s) for r in self.ranks for s in range(self.n_suits)))
@@ -93,5 +121,5 @@ def config_from_dict(d: dict | None) -> Config:
 
 
 def deck_config(name: str = "standard", **overrides) -> Config:
-    """Shorthand for code and tests: deck_config("tiny", reward_mode="target")."""
+    """Shorthand for code and tests: deck_config("tiny", reward_mode="score")."""
     return config_from_dict({"deck": name, **overrides})

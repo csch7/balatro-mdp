@@ -25,11 +25,14 @@ class UCT(Policy):
       * progressive widening: a node with N visits may use the first 1 + floor(widen_c*N^alpha)
         actions of `action_order` (an addition beyond the UCT paper)
       * rollout_policy=None values new leaves at 0
-      * returns should lie in [0,1] (reward_mode='target'); otherwise pass scale ~ max return."""
+      * UCB1 assumes returns in [0, 1], so rewards are divided by `scale`; the default is
+        cfg.reward_scale (1 for "win" and "both", the target for "score"). Node values are in
+        those scaled units."""
     def __init__(self, sim: Sim, rollout_policy: Policy | None, iters=300, c=1.0, widen=True,
-                 widen_c=2.0, widen_alpha=0.5, scale=1.0, key="canonical", action_order="ordered"):
+                 widen_c=2.0, widen_alpha=0.5, scale=None, key="canonical", action_order="ordered"):
         self.sim, self.rollout_policy, self.iters, self.c = sim, rollout_policy, iters, c
-        self.widen, self.widen_c, self.widen_alpha, self.scale = widen, widen_c, widen_alpha, scale
+        self.widen, self.widen_c, self.widen_alpha = widen, widen_c, widen_alpha
+        self.scale = sim.cfg.reward_scale if scale is None else scale
         self.key = {"canonical": sim.canonical, "plain": sim.mdp.plain_key}[key]
         self.action_order = ACTION_ORDERS[action_order]
         self.hits = self.expansions = 0   # node-reuse diagnostics (tree steps landing on a known node)

@@ -14,7 +14,7 @@ SPECS = ["greedy", "heuristic", "random", {"type": "greedy", "tie_break": "small
 
 @pytest.mark.parametrize("spec", SPECS)
 def test_method_returns_legal_action(spec):
-    mdp = BalatroMDP(deck_config("tiny", reward_mode="target"))
+    mdp = BalatroMDP(deck_config("tiny", reward_mode="win"))
     s = mdp.initial_state(random.Random(4))
     assert build_policy(spec, mdp).act(s, random.Random(0)) in mdp.legal_actions(s)
 
@@ -28,7 +28,7 @@ def test_bad_specs_are_rejected():
 
 
 def test_planner_counts_simulator_calls():
-    mdp = BalatroMDP(deck_config("tiny", reward_mode="target"))
+    mdp = BalatroMDP(deck_config("tiny", reward_mode="win"))
     uct = build_policy({"type": "uct", "iters": 30}, mdp)
     uct.act(mdp.initial_state(random.Random(5)), random.Random(0))
     assert uct.sim.calls > 0 and 0.0 <= uct.stats()["node_reuse"] <= 1.0

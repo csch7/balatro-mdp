@@ -1,4 +1,4 @@
-"""Win-rate experiments on a full deck: greedy vs UCT, no-search baselines, search vs heuristic."""
+"""Full-deck experiments (win rate and score): greedy vs UCT, no-search baselines, search vs heuristic."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -11,7 +11,7 @@ from .compare import compare_policies
 def run_full_game(conf, out_dir):
     """configs/full_game.yaml: every method on the same games at one target."""
     cfg = config_from_dict(conf["game"])
-    print(f"Win rate on the {conf['game'].get('deck', 'standard')} deck, target {cfg.target}:")
+    print(f"{cfg.reward_mode!r} objective on the {conf['game'].get('deck', 'standard')} deck, target {cfg.target}:")
     rows = compare_policies(cfg, conf["methods"], **conf["params"])
     return {"rows": rows}
 

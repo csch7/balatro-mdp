@@ -6,8 +6,10 @@ whatever they do. The policy gets its own random generator, so search never chan
 from __future__ import annotations
 
 import random
+from typing import NamedTuple
 
 from .mdp import BalatroMDP, State
+from .rules import score_hand
 
 
 def episode_rngs(seed) -> tuple[random.Random, random.Random]:
@@ -23,13 +25,16 @@ class Episode:
         h = cfg.hand_size
         self.mdp, self._order, self._pos = mdp, order, h
         self.state = State(tuple(sorted(order[:h])), tuple(sorted(order[h:])), cfg.hands, cfg.discards, 0)
-        self.total = 0.0
+        self.total = 0.0      # return under cfg.reward_mode
+        self.points = 0       # chips scored, uncapped
 
     @property
     def done(self) -> bool:
         return self.mdp.is_terminal(self.state)
 
     def step(self, a):
+        if a[0] == "play":
+            self.points += score_hand([self.state.hand[i] for i in a[1]], self.mdp.cfg.hand_table)
         k = self.mdp.draw_count(self.state, a)
         drawn = self._order[self._pos:self._pos + k]
         self._pos += k
@@ -38,10 +43,16 @@ class Episode:
         return self.state, r, done
 
 
-def run_episode(mdp: BalatroMDP, policy, seed) -> float:
-    """Total reward of `policy` in one game; in target mode, 1 for a win and 0 for a loss."""
+class Outcome(NamedTuple):
+    reward: float    # the return being maximized (cfg.reward_mode)
+    won: bool        # reached the target
+    points: int      # chips scored in the round (in "win" mode play stops at the target)
+
+
+def run_episode(mdp: BalatroMDP, policy, seed) -> Outcome:
+    """Play one game with `policy`."""
     deck_rng, policy_rng = episode_rngs(seed)
     ep = Episode(mdp, deck_rng)
     while not ep.done:
         ep.step(policy.act(ep.state, policy_rng))
-    return ep.total
+    return Outcome(ep.total, ep.points >= mdp.cfg.target, ep.points)
