@@ -23,4 +23,3 @@ methods:
   - {label: UCT 400 iters, type: uct, iters: 400}
   - {label: UCT 1600 iters, type: uct, iters: 1600}
   - {label: UCT 6400 iters, type: uct, iters: 6400}
-plot: false                 # save regret_vs_calls.png (needs matplotlib); --plot also turns this on

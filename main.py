@@ -2,7 +2,7 @@
 run (config, log, results, figures) to results/<experiment>/<timestamp>/.
 
     python main.py                                   # quick demo (~15 s)
-    python main.py regret-table --plot               # one or more experiments, in order
+    python main.py regret-table full-game            # one or more experiments, in order
     python main.py full-game --deck red --set params.episodes=20
     python main.py full-game --reward score          # maximize chips instead of win rate
     python main.py full-game --config my_run.yaml    # use another config file
@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from experiments import EXPERIMENTS, progress
+from experiments.figures import make_figures
 from experiments.output import RunRecorder
 from game import available_decks
 
@@ -54,7 +55,7 @@ def main(argv=None):
     p.add_argument("--deck", choices=available_decks(), help="same as --set game.deck=NAME")
     p.add_argument("--reward", choices=["win", "score", "both"], help="same as --set game.reward_mode=NAME "
                    "(win: reach the target; score: total chips; both: win first, then chips)")
-    p.add_argument("--plot", action="store_true", help="same as --set plot=true (regret-table)")
+    p.add_argument("--no-plots", action="store_true", help="skip the figures saved with each run")
     p.add_argument("--out-dir", default="results", help="where runs are saved (default: results/)")
     p.add_argument("--no-progress", action="store_true", help="hide progress bars")
     p.add_argument("--no-save", action="store_true", help="print only; write nothing to --out-dir")
@@ -66,12 +67,15 @@ def main(argv=None):
     if args.config and len(names) > 1:
         p.error("--config works with a single experiment")
     overrides = (args.overrides + ([f"game.deck={args.deck}"] if args.deck else [])
-                 + ([f"game.reward_mode={args.reward}"] if args.reward else []) + (["plot=true"] if args.plot else []))
+                 + ([f"game.reward_mode={args.reward}"] if args.reward else []))
     for name in names:
         conf = load_config(args.config or CONFIG_DIR / f"{name.replace('-', '_')}.yaml", overrides)
         print(f"\n=== {name} ===")
         with RunRecorder(args.out_dir, name, conf, enabled=not args.no_save) as run:
-            run.save(EXPERIMENTS[name](conf, run.dir))
+            results = EXPERIMENTS[name](conf, run.dir)
+            if run.enabled and not args.no_plots:
+                results["figures"] = make_figures(name, results, conf, run.dir)
+            run.save(results)
 
 
 if __name__ == "__main__":

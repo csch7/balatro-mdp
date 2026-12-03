@@ -82,7 +82,7 @@ def run_tiny_diagnostics(conf, out_dir):
             for s in bar(roots, desc=f"hands={hands} discards={disc} n={n}", unit="root"):
                 q = sol.solve(s); v = max(q.values())
                 node = planner.search(s, r2)
-                mv = max(range(len(node.actions)), key=lambda i: node.Na[i]); a = node.actions[mv]
+                mv = planner.best_index(node); a = node.actions[mv]
                 reg.append(v - q[a]); bias.append(node.Wa[mv] / node.Na[mv] * planner.scale - q[a])
             results["uct"].append({"hands": hands, "discards": disc, "target": target, "iters": n,
                                    "regret": sum(reg) / n_roots, "bias": sum(bias) / n_roots})
