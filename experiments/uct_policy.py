@@ -2,7 +2,7 @@
 
 Plays a set of full games with UCT and records every decision: the hand, the action UCT chose, how
 much it searched each alternative, and what a simpler policy (greedy by default) would have done in
-the same spot. From those records it makes two kinds of figures:
+the same spot. From those records, experiments/figures.py makes two kinds of figures:
 
   1. a turn-by-turn walkthrough of one game (uct_walkthrough.png), and
   2. a summary over all games: when UCT discards and disagrees with the simple policy
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import random
 from collections import Counter, defaultdict
-from pathlib import Path
 
 from game.config import Config, config_from_dict
 from game.episode import Episode, episode_rngs
@@ -162,12 +161,4 @@ def run_uct_policy(conf, out_dir):
 
     results = {"uct": uct.label, "compare_to": other.label, "wins": wins, "games": games,
                "situations": situations, "hand_types": hand_types}
-    if conf.get("plot", True):
-        from . import policy_plots                # optional matplotlib dependency
-        out = Path(out_dir)
-        results["figures"] = [
-            policy_plots.plot_walkthrough(shown, cfg, other.label, out / "uct_walkthrough.png"),
-            policy_plots.plot_situations(situations, other.label, out / "uct_situations.png"),
-            policy_plots.plot_hand_types(hand_types, other.label, out / "uct_hand_types.png"),
-        ]
     return results
