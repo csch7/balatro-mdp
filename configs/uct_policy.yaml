@@ -17,4 +17,3 @@ params:
   walkthrough_game: 0       # which game (0 .. games-1) the walkthrough shows
 uct: {label: UCT, type: uct, iters: 300, c: 1.0, rollout: greedy}
 compare_to: {label: greedy, type: greedy}   # any no-search method; asked at every UCT decision
-plot: true                  # save the figures (needs matplotlib)

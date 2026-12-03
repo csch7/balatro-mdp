@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import random
 import time
-from pathlib import Path
 
 from game.config import Config, config_from_dict
 from game.mdp import BalatroMDP
@@ -56,9 +55,4 @@ def run_regret_table(conf, out_dir):
     cfg = config_from_dict(conf["game"])
     print(f"Regret table on the {conf['game'].get('deck', 'standard')} deck:")
     rows = regret_table(cfg, conf["methods"], **conf["params"])
-    results = {"rows": rows}
-    if conf.get("plot"):
-        from .plotting import plot_regret   # optional matplotlib dependency
-        results["figure"] = plot_regret(rows, Path(out_dir) / "regret_vs_calls.png")
-        print(f"saved {results['figure']}")
-    return results
+    return {"rows": rows}

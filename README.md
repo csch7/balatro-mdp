@@ -34,7 +34,8 @@ balatro-mdp/
 │   ├── demo.py, regret.py, full_game.py, ablation.py, validation.py
 │   ├── compare.py           win rates of several methods on the same games
 │   ├── output.py            saves each run to results/
-│   └── plotting.py          regret_vs_calls figure
+│   ├── plotting.py          figures of experiment results
+│   └── figures.py           which figures each experiment saves (made automatically)
 ├── tests/
 ├── docs/model.md            the MDP, decks, methods and experiments
 ├── results/                 saved runs (see results/README.md)
@@ -47,7 +48,7 @@ Python 3.10+, run from the repository root after `pip install -r requirements.tx
 
 ```
 python main.py                            # quick demo (~15 s)
-python main.py regret-table --plot        # Table 2 + regret figure (~5 min)
+python main.py regret-table               # Table 2 + regret figure (~5 min)
 python main.py full-game baselines        # several experiments, in order
 python main.py all                        # everything (2-3 hours on one core)
 pytest
@@ -59,7 +60,12 @@ Experiments: `demo`, `regret-table`, `full-game`, `baselines`, `search`, `valida
 
 Every run is saved to `results/<experiment>/<timestamp>/`: `config.yaml` (the exact settings, including
 command-line overrides), `log.txt` (everything printed), `results.json` (all numbers, including per-game
-outcomes) and any figures. Use `--no-save` to only print.
+outcomes) and its figures. Use `--no-plots` to skip the figures, or `--no-save` to only print.
+
+Figures per experiment (`experiments/figures.py`): win rate and mean score per method for `full-game`,
+`baselines`, `search` and `ablation`; regret vs simulator calls for `regret-table` and `tiny-diagnostics`;
+exact V* vs the simulated optimal policy for `validation`; regret per method for `demo`; and the walkthrough,
+situation and hand-type figures for `uct-policy`.
 
 ## Configs
 
