@@ -1,0 +1,5 @@
+'both' objective on the abandoned deck, target 450:
+  greedy-play                                    win=0.820 +/- 0.038  score=   651 +/-   21  objective=0.8207
+  UCT                                            win=0.990 +/- 0.010  score=   858 +/-   26  objective=0.9909    4.0s/game     5847 calls/game  node reuse 0.020
+
+saved results\full-game\20261202-173103

@@ -1,0 +1,8 @@
+Win rate on the abandoned deck, target 450:
+  greedy-play                                    win=0.820 +/- 0.038
+    UCT: 25/100 games, 63s
+    UCT: 50/100 games, 181s
+    UCT: 75/100 games, 295s
+  UCT                                            win=0.980 +/- 0.014   11.2s/game     3691 calls/game  node reuse 0.019
+
+saved results\full-game\20261202-131024

@@ -1,0 +1,15 @@
+game:
+  deck: abandoned
+  reward_mode: target
+  target: 450
+params:
+  episodes: 100
+  seed: 0
+methods:
+- label: greedy-play
+  type: greedy
+- label: UCT
+  type: uct
+  iters: 300
+  c: 1.0
+  rollout: greedy

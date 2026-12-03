@@ -1,0 +1,5 @@
+Win rate on the painted deck, target 450:
+  greedy-play                                    win=0.950 +/- 0.022
+  UCT                                            win=1.000 +/- 0.000   31.6s/game     2242 calls/game  node reuse 0.000
+
+saved results\full-game\20261202-140301

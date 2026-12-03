@@ -1,0 +1,5 @@
+Win rate on the black deck, target 450:
+  greedy-play                                    win=0.380 +/- 0.049
+  UCT                                            win=0.750 +/- 0.043   15.2s/game     4320 calls/game  node reuse 0.011
+
+saved results\full-game\20261202-145748
