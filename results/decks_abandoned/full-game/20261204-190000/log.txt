@@ -3,8 +3,9 @@
   discard if High Card                           win=0.830 +/- 0.038  score=   525 +/-   12
   discard if <= Pair                             win=0.940 +/- 0.024  score=   547 +/-   10
   discard if <= Two Pair                         win=0.980 +/- 0.014  score=   585 +/-   10
-  UCT                                            win=0.960 +/- 0.020  score=   564 +/-   13    1.8s/game     3745 calls/game  node reuse 0.018
+  UCT (greedy rollout)                           win=0.960 +/- 0.020  score=   564 +/-   13    1.8s/game     3745 calls/game  node reuse 0.018
+  UCT (heuristic rollout)                        win=0.990 +/- 0.010  score=   549 +/-    9    1.7s/game     3586 calls/game  node reuse 0.021
 
 figures: win_rate_and_score.png
 
-saved results/decks_abandoned/full-game/20261204-170729
+saved results/decks_abandoned/full-game/20261204-190000

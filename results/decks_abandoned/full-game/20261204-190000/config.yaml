@@ -1,5 +1,5 @@
 game:
-  deck: black
+  deck: abandoned
   reward_mode: win
   target: 450
 params:
@@ -23,8 +23,18 @@ methods:
   - High Card
   - Pair
   - Two Pair
-- label: UCT
+- label: UCT (greedy rollout)
   type: uct
   iters: 300
   c: 1.0
   rollout: greedy
+- label: UCT (heuristic rollout)
+  type: uct
+  iters: 300
+  c: 1.0
+  rollout:
+    type: heuristic
+    discard_on:
+    - High Card
+    - Pair
+    - Two Pair
