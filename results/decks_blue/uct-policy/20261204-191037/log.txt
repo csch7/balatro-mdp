@@ -1,0 +1,37 @@
+UCT (UCT) on the blue deck, target 450: won 99 of 100 games
+
+When does UCT discard, and disagree with heuristic?
+  hands  discards  decisions  UCT discards  disagrees
+      5         3        100          12%        64%
+      5         2         12          17%        50%
+      5         1          2           0%       100%
+      4         3         88          12%        61%
+      4         2         20          25%        50%
+      4         1          7          43%        71%
+      4         0          3           0%         0%
+      3         3         67           7%        69%
+      3         2         19          16%        74%
+      3         1          7           0%        29%
+      3         0          3           0%         0%
+      2         3         38          11%        74%
+      2         2         14          14%        50%
+      2         1          5          20%        80%
+      2         0          2           0%        50%
+      1         3         20          25%        70%
+      1         2         12          67%        50%
+      1         1          9          11%        44%
+      1         0          2           0%         0%
+
+Game 0:0: won with 544 chips
+  turn 1 (hands 5, discards 3, score 0): 2♥ 3♣ 7♣ 8♥ 8♦ 10♥ 10♦ Q♣
+    UCT plays 3♣ 8♥ 8♦ 10♥ 10♦ [Two Pair]  value 1.000, 10 visits   (heuristic would discard 2♥ 3♣ 7♣ Q♣)
+  turn 2 (hands 4, discards 3, score 112): 2♥ 3♦ 4♣ 6♣ 7♣ 9♥ J♥ Q♣
+    UCT discards 2♥ 3♦ 4♣ 6♣ 7♣ [keeping High Card]  value 1.000, 10 visits
+  turn 3 (hands 4, discards 2, score 112): 5♣ 7♦ 9♥ J♥ Q♠ Q♣ K♠ A♠
+    UCT plays 5♣ 7♦ 9♥ Q♠ Q♣ [Pair]  value 1.000, 10 visits   (heuristic would discard 5♣ 7♦ 9♥ J♥ K♠)
+  turn 4 (hands 3, discards 2, score 172): 6♦ 8♠ J♥ J♣ K♠ A♠ A♥ A♦
+    UCT plays J♥ J♣ A♠ A♥ A♦ [Full House]  value 1.000, 9 visits
+
+figures: uct_walkthrough.png, uct_situations.png, uct_hand_types.png
+
+saved results/decks_blue/uct-policy/20261204-191037
