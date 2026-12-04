@@ -1,0 +1,24 @@
+game:
+  deck: abandoned
+  reward_mode: win
+  target: 450
+params:
+  games: 100
+  seed: 0
+  top_k: 5
+  walkthrough_game: 0
+uct:
+  label: UCT
+  type: uct
+  iters: 300
+  c: 1.0
+  rollout:
+    type: heuristic
+    discard_on: &id001
+    - High Card
+    - Pair
+    - Two Pair
+compare_to:
+  label: heuristic
+  type: heuristic
+  discard_on: *id001
