@@ -1,7 +1,0 @@
-'win' objective on the blue deck, target 450:
-  greedy-play                                    win=0.870 +/- 0.034  score=   522 +/-   11
-  UCT                                            win=0.990 +/- 0.010  score=   564 +/-   10    2.3s/game     4895 calls/game  node reuse 0.009
-
-figures: win_rate_and_score.png
-
-saved results/decks_blue/full-game/20261204-164153

@@ -1,0 +1,10 @@
+'win' objective on the black deck, target 450:
+  greedy-play                                    win=0.380 +/- 0.049  score=   382 +/-   15
+  discard if High Card                           win=0.460 +/- 0.050  score=   404 +/-   15
+  discard if <= Pair                             win=0.690 +/- 0.046  score=   499 +/-   14
+  discard if <= Two Pair                         win=0.850 +/- 0.036  score=   547 +/-   13
+  UCT                                            win=0.760 +/- 0.043  score=   521 +/-   14    2.2s/game     4333 calls/game  node reuse 0.011
+
+figures: win_rate_and_score.png
+
+saved results/decks_black/full-game/20261204-170729
