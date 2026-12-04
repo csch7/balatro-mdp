@@ -1,0 +1,40 @@
+game:
+  deck: abandoned
+  reward_mode: win
+  target: 450
+params:
+  episodes: 100
+  seed: 0
+methods:
+- label: greedy-play
+  type: greedy
+- label: discard if High Card
+  type: heuristic
+  discard_on:
+  - High Card
+- label: discard if <= Pair
+  type: heuristic
+  discard_on:
+  - High Card
+  - Pair
+- label: discard if <= Two Pair
+  type: heuristic
+  discard_on:
+  - High Card
+  - Pair
+  - Two Pair
+- label: UCT (greedy rollout)
+  type: uct
+  iters: 300
+  c: 1.0
+  rollout: greedy
+- label: UCT (heuristic rollout)
+  type: uct
+  iters: 300
+  c: 1.0
+  rollout:
+    type: heuristic
+    discard_on:
+    - High Card
+    - Pair
+    - Two Pair
